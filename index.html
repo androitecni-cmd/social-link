@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Link — Organización Familiar</title>
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- PANTALLA DE ACCESO ESTRICTA (BLOQUEA CUALQUIER ACCESO NO AUTORIZADO) -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img src="logo.jpg" alt="Social Link Logo" class="login-logo" />
+      </div>
+      <div class="login-header">
+        <h1>SOCIAL LINK</h1>
+        <p>Acceso Privado Exclusivo — Familia Flórez Múnera</p>
+      </div>
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label for="login-user">Nombre / Organización Familiar *</label>
+          <input type="text" id="login-user" value="" placeholder="Escribe el nombre familiar..." required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Usuario / Contraseña Personal *</label>
+          <input type="password" id="login-pass" placeholder="Ingresa tu clave personal..." required autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="login-error hidden"></div>
+        <button type="submit" class="btn-primary btn-full">🔒 Verificar e Ingresar</button>
+      </form>
+      <div class="login-quick-preview">
+        <span>🔒 Acceso cifrado: se solicita una sola vez en tu dispositivo autorizado.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL (OCULTA HASTA VALIDAR CREDENCIALES) -->
+  <div id="app-container" class="app-container hidden">
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
+      <div class="brand-area">
+        <img src="logo.jpg" alt="Social Link" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-title">SOCIAL LINK</span>
+          <span class="brand-subtitle">Familia Flórez Múnera • Gestión &amp; CRM</span>
+        </div>
+      </div>
+
+      <!-- SELECTOR PRINCIPAL DE PERFIL: MAMÁ / CAMILO / CRM GENERAL -->
+      <nav class="profile-switcher" aria-label="Perfiles principales">
+        <button type="button" id="tab-mama" class="profile-tab active" onclick="switchProfile('mama')">
+          <span class="tab-icon">👩🏼‍⚕️</span>
+          <div class="tab-info">
+            <span class="tab-name">MAMÁ</span>
+            <span class="tab-count" id="count-mama">0 tareas</span>
+          </div>
+        </button>
+        <button type="button" id="tab-camilo" class="profile-tab" onclick="switchProfile('camilo')">
+          <span class="tab-icon">🧑🏻‍🤝‍🧑🏼</span>
+          <div class="tab-info">
+            <span class="tab-name">CAMILO</span>
+            <span class="tab-count" id="count-camilo">0 tareas</span>
+          </div>
+        </button>
+        <button type="button" id="tab-asignaciones" class="profile-tab" onclick="switchProfile('asignaciones')">
+          <span class="tab-icon">📋</span>
+          <div class="tab-info">
+            <span class="tab-name">POR HERMANO / PAPÁ</span>
+            <span class="tab-count" id="count-asignaciones">Tablero general</span>
+          </div>
+        </button>
+        <button type="button" id="tab-crm" class="profile-tab" onclick="switchProfile('crm')">
+          <span class="tab-icon">☁️</span>
+          <div class="tab-info">
+            <span class="tab-name">CRM DRIVE</span>
+            <span class="tab-count" id="count-crm">Respaldo en vivo</span>
+          </div>
+        </button>
+      </nav>
+
+      <!-- ESTADO DE USUARIO Y CRM -->
+      <div class="user-Actions">
+        <div id="crm-status-pill" class="crm-pill" onclick="switchProfile('crm')" title="Ver estado de sincronización con Google Drive">
+          <span class="status-dot" id="crm-dot"></span>
+          <span id="crm-status-text">CRM Social Link</span>
+        </div>
+        <div class="current-user-badge">
+          <div class="user-avatar" id="active-user-avatar">M</div>
+          <div class="user-meta">
+            <span class="user-label">FlorezMunera</span>
+            <strong class="user-name" id="active-user-name">Michael</strong>
+          </div>
+          <button type="button" class="btn-logout" onclick="logoutSession()" title="Cerrar sesión en este dispositivo">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DE FILTRO RÁPIDO POR FAMILIAR -->
+    <section class="filter-bar">
+      <div class="filter-left">
+        <span class="filter-title">Filtrar por responsable:</span>
+        <div class="member-filters" id="member-filter-chips">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+      <div class="filter-right">
+        <button type="button" class="btn-alarm-test btn-sm" onclick="triggerTestAlarm()" title="Probar cómo suena la alarma persistente y el botón Aceptar">🔔 Probar Alarma (8:00 AM / -24h)</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="exportCrmCsv()">⬇ Descargar CSV CRM</button>
+        <button type="button" class="btn-primary btn-sm" onclick="triggerManualSync()">🔄 Sincronizar Drive Ahora</button>
+      </div>
+    </section>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main class="main-content">
+      <!-- VISTA PERFIL MAMÁ -->
+      <section id="view-mama" class="profile-view">
+        <div id="mama-hub-container" class="hidden">
+          <div class="view-banner mama-banner">
+            <div class="banner-text">
+              <h2>Perfil Mamá — Selección de Punto Individual</h2>
+              <p>Selecciona el punto que deseas gestionar en su pantalla individual.</p>
+            </div>
+            <div class="banner-stats" id="stats-mama"></div>
+          </div>
+          <div class="modules-grid" id="grid-mama"></div>
+        </div>
+        <!-- PANTALLA INDIVIDUAL DEDICADA DE CADA PUNTO DE MAMÁ -->
+        <div id="mama-single-point-screen" class="single-point-screen"></div>
+      </section>
+
+      <!-- VISTA PERFIL CAMILO -->
+      <section id="view-camilo" class="profile-view hidden">
+        <div id="camilo-hub-container" class="hidden">
+          <div class="view-banner camilo-banner">
+            <div class="banner-text">
+              <h2>Perfil Camilo — Selección de Punto Individual</h2>
+              <p>Selecciona el punto que deseas gestionar en su pantalla individual.</p>
+            </div>
+            <div class="banner-stats" id="stats-camilo"></div>
+          </div>
+          <div class="modules-grid" id="grid-camilo"></div>
+        </div>
+        <!-- PANTALLA INDIVIDUAL DEDICADA DE CADA PUNTO DE CAMILO -->
+        <div id="camilo-single-point-screen" class="single-point-screen"></div>
+      </section>
+
+      <!-- VISTA TABLERO CONSOLIDADO E INDIVIDUAL POR HERMANO Y PAPÁ -->
+      <section id="view-asignaciones" class="profile-view hidden">
+        <div class="view-banner assign-banner">
+          <div class="banner-text">
+            <h2>Control Individual de Asignaciones por Hermano y Papá</h2>
+            <p>Selecciona un integrante para ver únicamente sus responsabilidades desglosadas en cada necesidad de Mamá y Camilo, y usa el botón <strong>+</strong> en cada punto para agregarle asignaciones manualmente.</p>
+          </div>
+          <div class="assign-top-actions">
+            <button type="button" class="btn-primary" onclick="openManualAssignModal()">+ Nueva Asignación Manual</button>
+          </div>
+        </div>
+
+        <!-- SELECTOR DE VISUALIZACIÓN INDIVIDUAL -->
+        <div class="individual-selector-bar" id="individual-member-tabs">
+          <!-- Renderizado dinámico de pestañas por hermano/papá + vista comparativa -->
+        </div>
+
+        <!-- PANEL DE CONTROL INDIVIDUAL DEL INTEGRANTE SELECCIONADO -->
+        <div id="individual-member-panel" class="individual-member-panel">
+          <!-- Renderizado dinámico del control individual por cada necesidad de Mamá y Camilo -->
+        </div>
+
+        <!-- TABLERO GENERAL EN COLUMNAS (OPCIONAL CUANDO SE ELIGE "TODOS EN COLUMNAS") -->
+        <div class="siblings-board hidden" id="siblings-board"></div>
+      </section>
+
+      <!-- VISTA CRM GOOGLE DRIVE -->
+      <section id="view-crm" class="profile-view hidden">
+        <div class="view-banner crm-banner">
+          <div class="banner-text">
+            <h2>CRM Social Link — Respaldo y Control en Google Drive</h2>
+            <p>Cada operación creada, editada o completada en Mamá y Camilo se respalda automáticamente en el registro central de Social Link.</p>
+          </div>
+          <div class="crm-actions-box">
+            <a id="crm-drive-link" href="#" target="_blank" rel="noopener" class="btn-primary hidden">📂 Abrir Hoja "Social Link" en Google Drive</a>
+            <button type="button" class="btn-secondary" onclick="triggerManualSync()">☁️ Forzar Sincronización con Drive</button>
+            <button type="button" class="btn-secondary" onclick="exportCrmCsv()">📊 Exportar Hoja Completa (.CSV)</button>
+          </div>
+        </div>
+
+        <div class="crm-tables-layout">
+          <div class="crm-card">
+            <div class="crm-card-header">
+              <h3>Tabla Maestra de Operaciones (Mamá &amp; Camilo)</h3>
+              <span id="crm-total-records" class="badge-count">0 registros</span>
+            </div>
+            <div class="table-responsive">
+              <table class="crm-table">
+                <thead>
+                  <tr>
+                    <th>Perfil</th>
+                    <th>Módulo</th>
+                    <th>Tarea / Concepto</th>
+                    <th>Asignado a</th>
+                    <th>Fecha</th>
+                    <th>Detalle / Monto</th>
+                    <th>Estado</th>
+                    <th>Notas</th>
+                    <th>Actualizado</th>
+                  </tr>
+                </thead>
+                <tbody id="crm-master-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="crm-card">
+            <div class="crm-card-header">
+              <h3>Bitácora de Cambios en Tiempo Real</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="crm-table">
+                <thead>
+                  <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Usuario</th>
+                    <th>Perfil</th>
+                    <th>Módulo</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="crm-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PARA AGREGAR / EDITAR REGISTRO (+) -->
+  <div id="item-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Agregar Nuevo Registro</h3>
+        <button type="button" class="btn-close" onclick="closeItemModal()">✕</button>
+      </div>
+      <form id="item-form" class="modal-form">
+        <input type="hidden" id="item-profile" />
+        <input type="hidden" id="item-module" />
+        <input type="hidden" id="item-id" />
+
+        <div class="form-row hidden" id="group-manual-target">
+          <div class="form-group">
+            <label for="manual-select-profile">Perfil (Mamá o Camilo) *</label>
+            <select id="manual-select-profile" onchange="updateManualModuleOptions()">
+              <option value="mama">👩🏼‍⚕️ Mamá</option>
+              <option value="camilo">🧑🏻‍🤝‍🧑🏼 Camilo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="manual-select-module">Necesidad / Punto *</label>
+            <select id="manual-select-module" onchange="onManualModuleChange()"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="item-titulo">Título o Descripción de la Tarea *</label>
+          <input type="text" id="item-titulo" required placeholder="Ej: Reclamar medicamentos mes de diciembre..." />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="item-asignado">Asignar a (Hermano / Papá) *</label>
+            <select id="item-asignado" required></select>
+          </div>
+          <div class="form-group">
+            <label for="item-estado">Estado *</label>
+            <select id="item-estado" required>
+              <option value="Pendiente">⏳ Pendiente</option>
+              <option value="Programada">📅 Programada</option>
+              <option value="En proceso">🔄 En proceso</option>
+              <option value="Completado">✅ Completado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="item-fecha">Fecha *</label>
+            <input type="date" id="item-fecha" required />
+          </div>
+          <div class="form-group" id="group-extra1">
+            <label for="item-extra1" id="label-extra1">Monto / Hora / Entidad</label>
+            <input type="text" id="item-extra1" placeholder="Ej: $ 250.000 o 09:30 AM" />
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="group-quincenal">
+          <label class="checkbox-label">
+            <input type="checkbox" id="item-auto-quincena" />
+            <span>Programar automáticamente la siguiente visita en 15 días al guardar</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="item-notas">Notas / Observaciones / Comprobante</label>
+          <textarea id="item-notas" rows="3" placeholder="Detalles adicionales, dirección, número de autorización o notas para la familia..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeItemModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">💾 Guardar y Actualizar CRM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE ALARMA PERSISTENTE (24H ANTES Y DÍA DE LA ASIGNACIÓN A LAS 8:00 AM EN PUNTO) -->
+  <div id="alarm-modal" class="alarm-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="alarm-title">
+    <div class="alarm-card">
+      <div class="alarm-pulse-icon">🔔</div>
+      <div class="alarm-badge" id="alarm-type-badge">ALERTA PROGRAMADA • 8:00 AM</div>
+      <h2 id="alarm-title" class="alarm-heading">¡Recordatorio de Asignación Familiar!</h2>
+      <p class="alarm-subtitle">Esta notificación seguirá sonando hasta que presiones <strong>ACEPTAR</strong>.</p>
+
+      <div id="alarm-items-list" class="alarm-items-list"></div>
+
+      <button type="button" class="btn-accept-alarm" onclick="acknowledgeActiveAlarms()">
+        ✅ ACEPTAR Y DESACTIVAR ALARMA
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>
