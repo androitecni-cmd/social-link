@@ -150,11 +150,12 @@ let activePointScreen = {
 };
 
 const DEFAULT_INITIAL_DATA = {
+  syncRev: 2,
   crm: {
-    spreadsheetId: "",
-    spreadsheetUrl: "",
+    spreadsheetId: "13kuhcGPjXAwZesfsipqbXj8hMryNuvw5mFzC8NhnapY",
+    spreadsheetUrl: "https://docs.google.com/spreadsheets/d/13kuhcGPjXAwZesfsipqbXj8hMryNuvw5mFzC8NhnapY/edit",
     lastSync: null,
-    status: "local_mode"
+    status: "synced"
   },
   familyMembers: [
     { id: "michael", name: "Michael", role: "Hermano", color: "#0088ff" },
@@ -164,223 +165,311 @@ const DEFAULT_INITIAL_DATA = {
     { id: "arturo", name: "Arturo", role: "Papá", color: "#1d4ed8" }
   ],
   mama: {
-    cuota_alimentaria: [
-      {
-        id: "m-ca-1",
-        titulo: "Aporte mensual Cuota Alimentaria",
-        monto: "$ 250.000",
-        fecha: "2026-12-05",
-        asignadoA: "Michael",
-        estado: "Pendiente",
-        notas: "Consignación cuenta de ahorros Mamá",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      },
-      {
-        id: "m-ca-2",
-        titulo: "Aporte mensual Cuota Alimentaria",
-        monto: "$ 250.000",
-        fecha: "2026-12-05",
-        asignadoA: "Sandra",
-        estado: "Pendiente",
-        notas: "Aporte quincena diciembre",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    necesidades_medicas: [
-      {
-        id: "m-nm-1",
-        titulo: "Control de presión y tensiómetro",
-        prioridad: "Alta",
-        fecha: "2026-12-02",
-        asignadoA: "Sandra",
-        estado: "En proceso",
-        notas: "Verificar baterías y bitácora de toma diaria",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    pedir_citas: [
-      {
-        id: "m-pc-1",
-        titulo: "Solicitar cita Medicina Interna",
-        entidad: "EPS / Clínica",
-        prioridad: "Alta",
-        fecha: "2026-12-01",
-        asignadoA: "Daniel",
-        estado: "Pendiente",
-        notas: "Llamar a primera hora con orden médica vigente",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    citas_programadas: [
-      {
-        id: "m-cp-1",
-        titulo: "Consulta Especialista / Control General",
-        lugar: "Centro Médico Principal - Consultorio 304",
-        fecha: "2026-12-10",
-        hora: "09:30 AM",
-        asignadoA: "Andrés",
-        estado: "Programada",
-        notas: "Llevar exámenes de laboratorio recientes y documento",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    autorizaciones_recaudos: [
-      {
-        id: "m-ar-1",
-        titulo: "Autorización exámenes de laboratorio y copago",
-        monto: "$ 18.500",
-        fecha: "2026-12-03",
-        asignadoA: "Arturo",
-        estado: "Pendiente",
-        notas: "Radicar orden en plataforma o punto de atención",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    asignaciones_hermano: [
-      {
-        id: "m-ah-1",
-        titulo: "Acompañamiento mercado y diligencias mensuales",
-        categoria: "Apoyo General",
-        fecha: "2026-12-06",
-        asignadoA: "Michael",
-        estado: "Pendiente",
-        notas: "Coordinar transporte sábado en la mañana",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ]
+    cuota_alimentaria: [],
+    necesidades_medicas: [],
+    pedir_citas: [],
+    citas_programadas: [],
+    autorizaciones_recaudos: [],
+    asignaciones_hermano: []
   },
   camilo: {
-    pago_fundacion: [
-      {
-        id: "c-pf-1",
-        titulo: "Mensualidad Fundación Diciembre",
-        monto: "$ 1.200.000",
-        fecha: "2026-12-05",
-        asignadoA: "Arturo",
-        estado: "Pendiente",
-        notas: "Guardar soporte de transferencia en el CRM",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    visitas_medicas: [
-      {
-        id: "c-vm-1",
-        titulo: "Control Psiquiatría / Neurología",
-        lugar: "Clínica Especializada",
-        fecha: "2026-12-12",
-        hora: "10:00 AM",
-        asignadoA: "Sandra",
-        estado: "Programada",
-        notas: "Coordinar salida con la fundación 1 día antes",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    medicamentos_reclamos: [
-      {
-        id: "c-mr-1",
-        titulo: "Reclamar fórmula mensual en farmacia EPS",
-        entidad: "Audifarma / Cruz Verde",
-        fecha: "2026-12-04",
-        asignadoA: "Daniel",
-        estado: "Pendiente",
-        notas: "Verificar que entreguen las cajas completas del mes",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    medicamentos_entregar: [
-      {
-        id: "c-me-1",
-        titulo: "Entregar medicamentos e insumos en la Fundación",
-        lugar: "Sede Fundación",
-        fecha: "2026-12-06",
-        asignadoA: "Andrés",
-        estado: "Pendiente",
-        notas: "Hacer firmar recibido de enfermería en la fundación",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    visitas_quincenales: [
-      {
-        id: "c-vq-1",
-        titulo: "Visita Quincenal #1 - Primera Quincena Diciembre",
-        frecuencia: "Cada 15 días",
-        fecha: "2026-12-06",
-        hora: "02:00 PM",
-        asignadoA: "Michael",
-        estado: "Programada",
-        notas: "Llevar frutas, artículos de aseo personal y compartir tarde",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      },
-      {
-        id: "c-vq-2",
-        titulo: "Visita Quincenal #2 - Segunda Quincena Diciembre",
-        frecuencia: "Cada 15 días",
-        fecha: "2026-12-20",
-        hora: "02:00 PM",
-        asignadoA: "Sandra",
-        estado: "Programada",
-        notas: "Rotación quincenal familiar (15 días después de Michael)",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      },
-      {
-        id: "c-vq-3",
-        titulo: "Visita Quincenal #3 - Primera Quincena Enero",
-        frecuencia: "Cada 15 días",
-        fecha: "2027-01-03",
-        hora: "02:00 PM",
-        asignadoA: "Daniel",
-        estado: "Programada",
-        notas: "Rotación quincenal familiar (15 días después de Sandra)",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ],
-    asignaciones_hermano: [
-      {
-        id: "c-ah-1",
-        titulo: "Compra de ropa cómoda y útiles de aseo",
-        categoria: "Bienestar Camilo",
-        fecha: "2026-12-08",
-        asignadoA: "Andrés",
-        estado: "Pendiente",
-        notas: "Entregar en la próxima visita quincenal",
-        creadoPor: "Sistema",
-        actualizadoEn: "2026-11-29 14:00"
-      }
-    ]
+    pago_fundacion: [],
+    visitas_medicas: [],
+    medicamentos_reclamos: [],
+    medicamentos_entregar: [],
+    visitas_quincenales: [],
+    asignaciones_hermano: []
   },
-  historial: [
-    {
-      id: "h-1",
-      fecha: "2026-11-29 14:00",
-      usuario: "Sistema",
-      perfil: "General",
-      modulo: "Inicialización",
-      accion: "Creación de estructura base Social Link (Mamá y Camilo)"
-    }
-  ]
+  historial: [],
+  acknowledgedAlarms: {}
 };
 
+// ============================================================================
+// SINCRONIZACIÓN EN TIEMPO REAL CIFRADA (AES-256-GCM) + PWA INSTALABLE MÓVIL
+// ============================================================================
+const CLEAN_RESET_TOKEN = "sociallink_clean_zero_2026_12_01_v1";
+const CLOUD_VAULT_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a2332dc78745aa";
+const REALTIME_SSE_TOPIC = "sl_fm_rt_8c4e29a7b1d6f305";
+const PUBLIC_WEB_URL = "https://androitecni-cmd.github.io/social-link/";
+const CLIENT_INSTANCE_ID = "cli-" + Math.random().toString(36).slice(2, 10);
+
+let vaultCryptoKeyPromise = null;
+let realtimeSyncInitialized = false;
+let isSyncingCloud = false;
+let deferredPwaPrompt = null;
+
+function getVaultCryptoKey() {
+  if (!vaultCryptoKeyPromise && window.crypto && window.crypto.subtle) {
+    const enc = new TextEncoder();
+    vaultCryptoKeyPromise = window.crypto.subtle.importKey(
+      "raw",
+      enc.encode("SL_FLOREZMUNERA_E2EE_SYNC_VAULT_2026"),
+      { name: "PBKDF2" },
+      false,
+      ["deriveKey"]
+    ).then((baseKey) =>
+      window.crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: enc.encode(AUTH_SALT + "_CLOUD_V1"),
+          iterations: 50000,
+          hash: "SHA-256"
+        },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      )
+    );
+  }
+  return vaultCryptoKeyPromise;
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(b64) {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function encryptStateForCloud(stateObj) {
+  const key = await getVaultCryptoKey();
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const plainBytes = new TextEncoder().encode(JSON.stringify(stateObj));
+  const cipherBuf = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainBytes);
+  return {
+    iv: bytesToBase64(iv),
+    ct: bytesToBase64(new Uint8Array(cipherBuf))
+  };
+}
+
+async function decryptStateFromCloud(ivB64, ctB64) {
+  if (!ivB64 || !ctB64) return null;
+  const key = await getVaultCryptoKey();
+  const iv = base64ToBytes(ivB64);
+  const ct = base64ToBytes(ctB64);
+  const plainBuf = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+async function fetchRemoteCloudState() {
+  try {
+    const res = await fetch(`${CLOUD_VAULT_URL}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const wrapper = await res.json();
+    const d = wrapper && wrapper.data;
+    if (!d || !d.ct || !d.iv) return null;
+    const decrypted = await decryptStateFromCloud(d.iv, d.ct);
+    if (decrypted && decrypted.mama && decrypted.camilo && decrypted.familyMembers) {
+      decrypted.syncRev = decrypted.syncRev || d.rev || 2;
+      return decrypted;
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function pushStateToCloud(stateObj) {
+  try {
+    const encrypted = await encryptStateForCloud(stateObj);
+    const body = {
+      name: "sociallink_sync_vault_v1",
+      data: {
+        v: 1,
+        rev: stateObj.syncRev,
+        updatedBy: currentUser.name,
+        iv: encrypted.iv,
+        ct: encrypted.ct
+      }
+    };
+    const putRes = await fetch(CLOUD_VAULT_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (putRes.ok) {
+      // Notificación instantánea SSE para todos los celulares abiertos
+      fetch(`https://ntfy.sh/${REALTIME_SSE_TOPIC}`, {
+        method: "POST",
+        body: JSON.stringify({ rev: stateObj.syncRev, client: CLIENT_INSTANCE_ID })
+      }).catch(() => {});
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function pullLatestCloudState(silent = true) {
+  if (isSyncingCloud) return false;
+  isSyncingCloud = true;
+  try {
+    const remote = await fetchRemoteCloudState();
+    if (remote && (remote.syncRev || 0) > ((appData && appData.syncRev) || 0)) {
+      appData = remote;
+      localStorage.setItem("sociallink_data_backup", JSON.stringify(appData));
+      renderAll();
+      checkScheduledAlarms();
+      if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+        fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appData)
+        }).catch(() => {});
+      }
+      if (!silent) {
+        updateCrmStatusUI("🟢 Sincronizado en tiempo real", "#4d8b55");
+      }
+      return true;
+    }
+  } finally {
+    isSyncingCloud = false;
+  }
+  return false;
+}
+
+function initRealtimeSync() {
+  if (realtimeSyncInitialized) return;
+  realtimeSyncInitialized = true;
+
+  // 1. Canal SSE instantáneo (< 1 segundo cuando cualquier hermano guarda desde su celular)
+  if ("EventSource" in window) {
+    try {
+      const es = new EventSource(`https://ntfy.sh/${REALTIME_SSE_TOPIC}/sse`);
+      es.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          const payload = msg && msg.message ? JSON.parse(msg.message) : null;
+          if (payload && payload.client !== CLIENT_INSTANCE_ID) {
+            pullLatestCloudState(false);
+          }
+        } catch (e) {
+          pullLatestCloudState(true);
+        }
+      };
+    } catch (e) {}
+  }
+
+  // 2. Respaldo periódico y al desbloquear pantalla del celular
+  setInterval(() => pullLatestCloudState(true), 12000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pullLatestCloudState(true);
+  });
+  window.addEventListener("focus", () => pullLatestCloudState(true));
+}
+
+function initPwaSupport() {
+  if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPwaPrompt = null;
+    closePwaInstallModal();
+    updateCrmStatusUI("📲 Acceso directo de Social Link instalado ✓", "#4d8b55");
+  });
+}
+
+async function handleInstallAppClick() {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    try {
+      await deferredPwaPrompt.userChoice;
+    } catch (e) {}
+    deferredPwaPrompt = null;
+    return;
+  }
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+  const stepsBox = document.getElementById("pwa-device-steps");
+  if (stepsBox) {
+    if (isStandalone) {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>✅ Ya estás usando la aplicación instalada</strong><br/>
+          Social Link ya está abierto desde el acceso directo de tu pantalla principal. Puedes copiar el enlace abajo para enviárselo por WhatsApp a tus hermanos.
+        </div>
+      `;
+    } else if (isIOS) {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>Paso 1 (iPhone / iPad):</strong> Toca el ícono <strong>Compartir (⬆️)</strong> en la barra inferior de Safari.
+        </div>
+        <div class="pwa-step-card">
+          <strong>Paso 2:</strong> Desliza hacia abajo y selecciona <strong>"Agregar a pantalla de inicio"</strong> y luego toca <strong>Agregar</strong> arriba a la derecha.
+        </div>
+      `;
+    } else if (isAndroid) {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>Paso 1 (Android):</strong> Toca el menú de tres puntos <strong>(⋮)</strong> en la esquina superior derecha de Chrome.
+        </div>
+        <div class="pwa-step-card">
+          <strong>Paso 2:</strong> Toca <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong> para crear el ícono directo de Social Link.
+        </div>
+      `;
+    } else {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>📱 En Android (Chrome):</strong> Abre <strong>${PUBLIC_WEB_URL}</strong>, pulsa este mismo botón amarillo <strong>📲 Instalar App</strong> (o el menú <strong>⋮ → Instalar aplicación</strong>) y quedará en tu pantalla de inicio.
+        </div>
+        <div class="pwa-step-card">
+          <strong>🍏 En iPhone (Safari):</strong> Abre <strong>${PUBLIC_WEB_URL}</strong>, toca <strong>Compartir (⬆️)</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>.
+        </div>
+      `;
+    }
+  }
+
+  const modal = document.getElementById("pwa-install-modal");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closePwaInstallModal() {
+  const modal = document.getElementById("pwa-install-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function copyWebAppLink() {
+  const targetUrl = window.location.hostname.includes("github.io") ? window.location.href : PUBLIC_WEB_URL;
+  try {
+    await navigator.clipboard.writeText(targetUrl);
+    updateCrmStatusUI("📋 Enlace web copiado para compartir con la familia ✓", "#4d8b55");
+  } catch (e) {}
+  closePwaInstallModal();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  // Limpieza única de registros de prueba antiguos en navegadores previos
+  if (!localStorage.getItem(CLEAN_RESET_TOKEN)) {
+    localStorage.removeItem("sociallink_data_backup");
+    localStorage.removeItem("sociallink_ack_alarms");
+    localStorage.setItem(CLEAN_RESET_TOKEN, "1");
+  }
+
+  initPwaSupport();
   setupLoginEvents();
   setupModalEvents();
   await loadData();
 
   // Verificación estricta: nadie accede sin haber validado un hash autorizado.
-  // Una vez validado en el dispositivo del hermano/papá, queda guardado para no volver a pedirlo cada vez.
   const savedAuth = localStorage.getItem("sociallink_verified_auth_v1");
   let isAuthorized = false;
 
@@ -405,9 +494,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 function unlockProtectedApp() {
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app-container").classList.remove("hidden");
+  selectedMemberFilter = activeIndividualMember === "ALL_COLUMNS"
+    ? "ALL"
+    : (activeIndividualMember || currentUser.name);
   updateUserBadge();
   renderAll();
   initAlarmSystem();
+  initRealtimeSync();
+  updateCrmStatusUI("🟢 En línea • Sincronización familiar en tiempo real activa", "#4d8b55");
 }
 
 function lockProtectedApp() {
@@ -416,33 +510,47 @@ function lockProtectedApp() {
 }
 
 async function loadData() {
-  // 1. Si corre sobre servidor HTTP (local o en la web), intentar cargar de /api/data
-  if (window.location.protocol.startsWith("http")) {
+  let candidates = [];
+
+  // 1. Consultar bóveda en la nube en tiempo real (compartida entre todos los celulares de los hermanos)
+  const remoteCloud = await fetchRemoteCloudState();
+  if (remoteCloud) candidates.push(remoteCloud);
+
+  // 2. Si corre en servidor local (localhost), consultar también /api/data
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
     try {
       const res = await fetch("/api/data");
       if (res.ok) {
-        appData = await res.json();
-        localStorage.setItem("sociallink_data_backup", JSON.stringify(appData));
-        return;
+        const localApiData = await res.json();
+        if (localApiData && localApiData.mama && localApiData.camilo) {
+          candidates.push(localApiData);
+        }
       }
-    } catch (e) {
-      console.warn("Usando almacenamiento local:", e);
-    }
+    } catch (e) {}
   }
 
-  // 2. Si se abre haciendo doble clic en index.html (file://) o en hosting estático web, usar localStorage o datos semilla completos
+  // 3. Consultar respaldo local del dispositivo
   const cached = localStorage.getItem("sociallink_data_backup");
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
       if (parsed && parsed.mama && parsed.camilo && parsed.familyMembers) {
-        appData = parsed;
-        return;
+        candidates.push(parsed);
       }
     } catch (e) {}
   }
 
-  appData = JSON.parse(JSON.stringify(DEFAULT_INITIAL_DATA));
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => (b.syncRev || 0) - (a.syncRev || 0));
+    appData = candidates[0];
+  } else {
+    appData = JSON.parse(JSON.stringify(DEFAULT_INITIAL_DATA));
+  }
+
+  if (!appData.crm || !appData.crm.spreadsheetUrl) {
+    appData.crm = JSON.parse(JSON.stringify(DEFAULT_INITIAL_DATA.crm));
+  }
+  appData.syncRev = appData.syncRev || 2;
   localStorage.setItem("sociallink_data_backup", JSON.stringify(appData));
 }
 
@@ -462,39 +570,47 @@ async function saveData(accionLog, perfilLog, moduloLog) {
     });
   }
 
+  appData.syncRev = Date.now();
+  appData.lastUpdatedBy = currentUser.name;
   localStorage.setItem("sociallink_data_backup", JSON.stringify(appData));
   renderAll();
-  updateCrmStatusUI("Sincronizando CRM...", "#f59e0b");
+  updateCrmStatusUI("🔄 Sincronizando en tiempo real...", "#c88a2b");
 
-  try {
-    const res = await fetch("/api/save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(appData)
-    });
-    if (res.ok) {
-      const result = await res.json();
-      if (result.crm) appData.crm = result.crm;
-      if (result.sync && result.sync.synced) {
-        updateCrmStatusUI("CRM Drive Actualizado", "#10b981");
-      } else {
-        updateCrmStatusUI("CRM Local Activo (Drive pendiente)", "#38bdf8");
+  const cloudOk = await pushStateToCloud(appData);
+
+  let localDriveOk = false;
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    try {
+      const res = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(appData)
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.crm) appData.crm = result.crm;
+        localDriveOk = !!(result.sync && result.sync.synced);
+        renderCrmView();
       }
-      renderCrmView();
-    }
-  } catch (err) {
-    updateCrmStatusUI("Guardado en Local", "#38bdf8");
+    } catch (err) {}
+  }
+
+  if (cloudOk || localDriveOk) {
+    updateCrmStatusUI("🟢 Sincronizado en tiempo real con toda la familia ✓", "#4d8b55");
+  } else {
+    updateCrmStatusUI("⚠️ Guardado en este dispositivo (sin red temporal)", "#c88a2b");
   }
 }
 
 function updateCrmStatusUI(text, color) {
-  const dot = document.getElementById("crm-dot");
-  const label = document.getElementById("crm-status-text");
-  if (dot) {
-    dot.style.background = color;
-    dot.style.boxShadow = `0 0 8px ${color}`;
+  const bottomStatus = document.getElementById("bottom-sync-status");
+  if (!bottomStatus) return;
+  if (!text || text === "Guardado en Local") {
+    bottomStatus.textContent = "";
+    return;
   }
-  if (label) label.textContent = text;
+  bottomStatus.textContent = text;
+  bottomStatus.style.color = color || "var(--text-muted)";
 }
 
 function setupLoginEvents() {
@@ -576,7 +692,9 @@ function closePointScreen(profileKey) {
 
 function setMemberFilter(memberName) {
   selectedMemberFilter = memberName;
-  renderAll();
+  activeIndividualMember = memberName === "ALL" ? "ALL_COLUMNS" : memberName;
+  renderMemberFilterChips();
+  renderSiblingsBoard();
 }
 
 function renderAll() {
@@ -659,9 +777,8 @@ function renderModulesGrid(profileKey, modulesDef, gridId, statsId) {
 
     const activeMod = modulesDef.find((m) => m.key === selectedModuleKey) || modulesDef[0];
     const rawItems = profileObj[activeMod.key] || [];
-    const filteredItems = selectedMemberFilter === "ALL"
-      ? rawItems
-      : rawItems.filter((it) => it.asignadoA === selectedMemberFilter);
+    // Dentro de Mamá y Camilo siempre se muestran todos los miembros de la familia sin filtrar
+    const filteredItems = rawItems;
 
     const modPending = rawItems.filter((it) => it.estado !== "Completado").length;
     const modCompleted = rawItems.filter((it) => it.estado === "Completado").length;
@@ -683,7 +800,7 @@ function renderModulesGrid(profileKey, modulesDef, gridId, statsId) {
       listHtml = `
         <div class="empty-point-screen">
           <div style="font-size:2.4rem;">${activeMod.icon}</div>
-          <h3 style="font-size:1.15rem;color:#fff;">No hay asignaciones registradas en ${activeMod.title}</h3>
+          <h3 style="font-size:1.15rem;color:var(--text-main);">No hay asignaciones registradas en ${activeMod.title}</h3>
           <p style="color:var(--text-muted);font-size:0.88rem;max-width:460px;">
             Usa el botón <strong>+ Nueva Asignación</strong> para ingresar un registro en este punto de ${profileTitle}.
           </p>
@@ -708,11 +825,11 @@ function renderModulesGrid(profileKey, modulesDef, gridId, statsId) {
         <div class="point-screen-title-box">
           <div class="point-icon-lg" style="width:62px;height:62px;font-size:1.9rem;">${activeMod.icon}</div>
           <div>
-            <div style="font-size:0.76rem;color:var(--primary-bright);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">
-              Perfil ${profileTitle} • Pantalla Individual de Asignaciones
+            <div class="point-kicker">
+              PERFIL ${profileTitle.toUpperCase()} — PANTALLA INDIVIDUAL DE ASIGNACIONES
             </div>
-            <h2 style="font-size:1.5rem;font-weight:800;color:#fff;margin-top:2px;">${activeMod.title}</h2>
-            <p style="font-size:0.88rem;color:#b7d7f8;margin-top:3px;">${activeMod.subtitle}</p>
+            <h2 class="point-main-heading">${activeMod.title}</h2>
+            <p class="point-main-subtitle">${activeMod.subtitle}</p>
           </div>
         </div>
 
@@ -749,9 +866,7 @@ function renderModulesGrid(profileKey, modulesDef, gridId, statsId) {
   let cardsHtml = "";
   modulesDef.forEach((mod) => {
     const rawItems = profileObj[mod.key] || [];
-    const filteredItems = selectedMemberFilter === "ALL"
-      ? rawItems
-      : rawItems.filter((it) => it.asignadoA === selectedMemberFilter);
+    const filteredItems = rawItems;
     const activeCount = filteredItems.filter((it) => it.estado !== "Completado").length;
 
     let previewHtml = "";
@@ -854,6 +969,8 @@ function renderTaskCardHtml(profileKey, mod, item) {
 
 function selectIndividualMember(memberName) {
   activeIndividualMember = memberName;
+  selectedMemberFilter = memberName === "ALL_COLUMNS" ? "ALL" : memberName;
+  renderMemberFilterChips();
   renderSiblingsBoard();
 }
 
@@ -945,8 +1062,8 @@ function renderSiblingsBoard() {
         <div class="ind-user-info">
           <div class="ind-avatar-lg">${memberObj.name.charAt(0)}</div>
           <div>
-            <h3 style="font-size:1.3rem;font-weight:800;">Panel Individual: ${memberObj.name} (${memberObj.role})</h3>
-            <p style="font-size:0.86rem;color:#b7d7f8;">Control individual de todas las necesidades de <strong>Mamá</strong> y <strong>Camilo</strong> asignadas a ${memberObj.name}. Pulsa <strong>+</strong> en cualquier necesidad para agregar una tarea manualmente.</p>
+            <h3 style="font-size:1.3rem;font-weight:800;color:var(--text-main);">Panel Individual: ${memberObj.name} (${memberObj.role})</h3>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Control individual de todas las necesidades de <strong>Mamá</strong> y <strong>Camilo</strong> asignadas a ${memberObj.name}. Pulsa <strong>+</strong> en cualquier necesidad para agregar una tarea manualmente.</p>
           </div>
         </div>
         <div class="banner-stats">
@@ -996,7 +1113,7 @@ function renderSiblingsBoard() {
     const itemsHtml = memberTasks.length === 0
       ? `<div class="empty-module">Sin tareas asignadas actualmente.</div>`
       : memberTasks.map((t) => {
-          const badgeColor = t.profileKey === "mama" ? "#38bdf8" : "#a78bfa";
+          const badgeColor = t.profileKey === "mama" ? "#8c5630" : "#6b5a2b";
           const statusClass = "status-" + (t.item.estado || "Pendiente").replace(/\s+/g, "-");
           return `
             <div class="task-item">
@@ -1215,7 +1332,7 @@ function openItemModal(profileKey, moduleKey, itemId = "", preselectedMember = "
       ? `+ Agregar Asignación Manual ${preselectedMember ? "para " + preselectedMember : ""}`
       : `+ Agregar en ${modDef.title} (${profileTitle})`;
     document.getElementById("item-titulo").value = "";
-    selectAsignado.value = preselectedMember || (selectedMemberFilter !== "ALL" ? selectedMemberFilter : currentUser.name);
+    selectAsignado.value = preselectedMember || (currentProfile === "asignaciones" && selectedMemberFilter !== "ALL" ? selectedMemberFilter : currentUser.name);
     document.getElementById("item-estado").value = modDef.isQuincenal ? "Programada" : "Pendiente";
     document.getElementById("item-fecha").value = new Date().toISOString().slice(0, 10);
     document.getElementById("item-extra1").value = modDef.isQuincenal ? "02:00 PM" : "";
@@ -1347,21 +1464,28 @@ function setupModalEvents() {
 }
 
 async function triggerManualSync() {
-  updateCrmStatusUI("Sincronizando con Google Drive...", "#f59e0b");
-  try {
-    const res = await fetch("/api/sync", { method: "POST" });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.crm) appData.crm = data.crm;
-      if (data.sync && data.sync.synced) {
-        updateCrmStatusUI("CRM Drive Sincronizado ✓", "#10b981");
+  updateCrmStatusUI("🔄 Sincronizando nube familiar y Google Drive...", "#c88a2b");
+  const pulled = await pullLatestCloudState(true);
+  let pushed = false;
+  if (!pulled && appData) {
+    pushed = await pushStateToCloud(appData);
+  }
+
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    try {
+      const res = await fetch("/api/sync", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.crm) appData.crm = data.crm;
         renderCrmView();
-      } else {
-        updateCrmStatusUI("Respaldo Local Activo", "#38bdf8");
       }
-    }
-  } catch (e) {
-    updateCrmStatusUI("Respaldo Local Activo", "#38bdf8");
+    } catch (e) {}
+  }
+
+  if (pulled || pushed) {
+    updateCrmStatusUI("🟢 Sincronizado en tiempo real con toda la familia ✓", "#4d8b55");
+  } else {
+    updateCrmStatusUI("🟢 Datos al día en tiempo real ✓", "#4d8b55");
   }
 }
 

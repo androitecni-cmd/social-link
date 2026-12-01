@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Social Link — Organización Familiar</title>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <meta name="theme-color" content="#fbf8f3" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Social Link" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,28 +20,41 @@
 <body>
   <!-- PANTALLA DE ACCESO ESTRICTA (BLOQUEA CUALQUIER ACCESO NO AUTORIZADO) -->
   <div id="login-screen" class="login-overlay">
-    <div class="login-card">
-      <div class="login-logo-wrap">
-        <img src="logo.jpg" alt="Social Link Logo" class="login-logo" />
-      </div>
-      <div class="login-header">
-        <h1>SOCIAL LINK</h1>
-        <p>Acceso Privado Exclusivo — Familia Flórez Múnera</p>
-      </div>
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label for="login-user">Nombre / Organización Familiar *</label>
-          <input type="text" id="login-user" value="" placeholder="Escribe el nombre familiar..." required autocomplete="username" />
+    <div class="login-card login-split">
+      <!-- LADO IZQUIERDO: PROTAGONISMO DE MARCA -->
+      <div class="login-brand-showcase">
+        <div class="login-logo-wrap">
+          <img src="logo.jpg" alt="Social Link Logo" class="login-logo" />
         </div>
-        <div class="form-group">
-          <label for="login-pass">Usuario / Contraseña Personal *</label>
-          <input type="password" id="login-pass" placeholder="Ingresa tu clave personal..." required autocomplete="current-password" />
+        <div class="login-brand-caption">
+          <span class="login-brand-badge">GESTIÓN &amp; UNIÓN FAMILIAR</span>
+          <h2>Todo el cuidado familiar en un solo lugar</h2>
+          <p>Coordinación de responsabilidades, alertas puntuales y respaldo en tiempo real de la <strong>Familia Flórez Múnera</strong>.</p>
         </div>
-        <div id="login-error" class="login-error hidden"></div>
-        <button type="submit" class="btn-primary btn-full">🔒 Verificar e Ingresar</button>
-      </form>
-      <div class="login-quick-preview">
-        <span>🔒 Acceso cifrado: se solicita una sola vez en tu dispositivo autorizado.</span>
+      </div>
+
+      <!-- LADO DERECHO: SEGURIDAD Y CONTRASEÑA -->
+      <div class="login-form-panel">
+        <div class="login-header">
+          <span class="login-security-tag">🔒 PANTALLA DE SEGURIDAD</span>
+          <h1>SOCIAL LINK</h1>
+          <p>Acceso Privado Exclusivo — Familia Flórez Múnera</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <div class="form-group">
+            <label for="login-user">Nombre / Organización Familiar *</label>
+            <input type="text" id="login-user" value="" placeholder="Escribe el nombre familiar..." required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Usuario / Contraseña Personal *</label>
+            <input type="password" id="login-pass" placeholder="Ingresa tu clave personal..." required autocomplete="current-password" />
+          </div>
+          <div id="login-error" class="login-error hidden"></div>
+          <button type="submit" class="btn-primary btn-full">🔒 Verificar e Ingresar</button>
+        </form>
+        <div class="login-quick-preview">
+          <span>🔒 Acceso cifrado: se solicita una sola vez en tu dispositivo autorizado.</span>
+        </div>
       </div>
     </div>
   </div>
@@ -50,7 +71,7 @@
         </div>
       </div>
 
-      <!-- SELECTOR PRINCIPAL DE PERFIL: MAMÁ / CAMILO / CRM GENERAL -->
+      <!-- SELECTOR PRINCIPAL DE PERFIL: MAMÁ / CAMILO / MIEMBROS DE LA FAMILIA -->
       <nav class="profile-switcher" aria-label="Perfiles principales">
         <button type="button" id="tab-mama" class="profile-tab active" onclick="switchProfile('mama')">
           <span class="tab-icon">👩🏼‍⚕️</span>
@@ -69,25 +90,17 @@
         <button type="button" id="tab-asignaciones" class="profile-tab" onclick="switchProfile('asignaciones')">
           <span class="tab-icon">📋</span>
           <div class="tab-info">
-            <span class="tab-name">POR HERMANO / PAPÁ</span>
+            <span class="tab-name">POR MIEMBROS DE LA FAMILIA</span>
             <span class="tab-count" id="count-asignaciones">Tablero general</span>
-          </div>
-        </button>
-        <button type="button" id="tab-crm" class="profile-tab" onclick="switchProfile('crm')">
-          <span class="tab-icon">☁️</span>
-          <div class="tab-info">
-            <span class="tab-name">CRM DRIVE</span>
-            <span class="tab-count" id="count-crm">Respaldo en vivo</span>
           </div>
         </button>
       </nav>
 
-      <!-- ESTADO DE USUARIO Y CRM -->
+      <!-- BOTÓN AMARILLO DE INSTALACIÓN MÓVIL Y PERFIL DE USUARIO -->
       <div class="user-Actions">
-        <div id="crm-status-pill" class="crm-pill" onclick="switchProfile('crm')" title="Ver estado de sincronización con Google Drive">
-          <span class="status-dot" id="crm-dot"></span>
-          <span id="crm-status-text">CRM Social Link</span>
-        </div>
+        <button type="button" id="btn-install-app" class="btn-install-pwa" onclick="handleInstallAppClick()" title="Instalar Social Link con acceso directo en cualquier celular">
+          📲 Instalar App
+        </button>
         <div class="current-user-badge">
           <div class="user-avatar" id="active-user-avatar">M</div>
           <div class="user-meta">
@@ -98,21 +111,6 @@
         </div>
       </div>
     </header>
-
-    <!-- BARRA DE FILTRO RÁPIDO POR FAMILIAR -->
-    <section class="filter-bar">
-      <div class="filter-left">
-        <span class="filter-title">Filtrar por responsable:</span>
-        <div class="member-filters" id="member-filter-chips">
-          <!-- Renderizado dinámico -->
-        </div>
-      </div>
-      <div class="filter-right">
-        <button type="button" class="btn-alarm-test btn-sm" onclick="triggerTestAlarm()" title="Probar cómo suena la alarma persistente y el botón Aceptar">🔔 Probar Alarma (8:00 AM / -24h)</button>
-        <button type="button" class="btn-secondary btn-sm" onclick="exportCrmCsv()">⬇ Descargar CSV CRM</button>
-        <button type="button" class="btn-primary btn-sm" onclick="triggerManualSync()">🔄 Sincronizar Drive Ahora</button>
-      </div>
-    </section>
 
     <!-- CONTENIDO DINÁMICO -->
     <main class="main-content">
@@ -148,11 +146,19 @@
         <div id="camilo-single-point-screen" class="single-point-screen"></div>
       </section>
 
-      <!-- VISTA TABLERO CONSOLIDADO E INDIVIDUAL POR HERMANO Y PAPÁ -->
+      <!-- VISTA TABLERO CONSOLIDADO E INDIVIDUAL POR MIEMBROS DE LA FAMILIA -->
       <section id="view-asignaciones" class="profile-view hidden">
+        <!-- FILTRADO POR RESPONSABLES EXCLUSIVO DE ESTA SECCIÓN -->
+        <div class="assign-filter-bar">
+          <span class="filter-title">Filtrar por responsable:</span>
+          <div class="member-filters" id="member-filter-chips">
+            <!-- Renderizado dinámico -->
+          </div>
+        </div>
+
         <div class="view-banner assign-banner">
           <div class="banner-text">
-            <h2>Control Individual de Asignaciones por Hermano y Papá</h2>
+            <h2>Control Individual de Asignaciones por Miembros de la Familia</h2>
             <p>Selecciona un integrante para ver únicamente sus responsabilidades desglosadas en cada necesidad de Mamá y Camilo, y usa el botón <strong>+</strong> en cada punto para agregarle asignaciones manualmente.</p>
           </div>
           <div class="assign-top-actions">
@@ -236,6 +242,19 @@
         </div>
       </section>
     </main>
+
+    <!-- BARRA INFERIOR PERMANENTE EN TODAS LAS OPCIONES -->
+    <footer class="bottom-actions-bar">
+      <div class="bottom-actions-inner">
+        <span id="bottom-sync-status" class="bottom-sync-status"></span>
+        <div class="bottom-actions-buttons">
+          <button type="button" class="btn-alarm-test btn-sm" onclick="triggerTestAlarm()" title="Probar cómo suena la alarma persistente y el botón Aceptar">🔔 Probar Alarma (8:00 AM / -24h)</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="exportCrmCsv()">⬇ Descargar CSV CRM</button>
+          <a id="bottom-drive-link" href="https://docs.google.com/spreadsheets/d/13kuhcGPjXAwZesfsipqbXj8hMryNuvw5mFzC8NhnapY/edit" target="_blank" rel="noopener" class="btn-secondary btn-sm" style="text-decoration:none;">📂 Abrir Google Drive</a>
+          <button type="button" class="btn-primary btn-sm" onclick="triggerManualSync()">🔄 Sincronizar Drive Ahora</button>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- MODAL PARA AGREGAR / EDITAR REGISTRO (+) -->
@@ -332,6 +351,26 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <!-- MODAL DE ACCESO DIRECTO / INSTALACIÓN EN CUALQUIER CELULAR -->
+  <div id="pwa-install-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📲 Instalar Acceso Directo en tu Celular</h3>
+        <button type="button" class="btn-close" onclick="closePwaInstallModal()">✕</button>
+      </div>
+      <div class="modal-form">
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">
+          Agrega <strong>Social Link</strong> a la pantalla de inicio de cualquier celular Android o iPhone para abrirlo como aplicación directa:
+        </p>
+        <div id="pwa-device-steps" class="pwa-steps-box"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="copyWebAppLink()">📋 Copiar enlace para la familia</button>
+          <button type="button" class="btn-primary" onclick="closePwaInstallModal()">Entendido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=11"></script>
 </body>
 </html>
