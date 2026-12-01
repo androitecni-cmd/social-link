@@ -341,25 +341,27 @@ function initRealtimeSync() {
   if (realtimeSyncInitialized) return;
   realtimeSyncInitialized = true;
 
-  // 1. Canal SSE instantáneo (< 1 segundo cuando cualquier hermano guarda desde su celular)
-  if ("EventSource" in window) {
-    try {
-      const es = new EventSource(`https://ntfy.sh/${REALTIME_SSE_TOPIC}/sse`);
-      es.onmessage = (ev) => {
-        try {
-          const msg = JSON.parse(ev.data);
-          const payload = msg && msg.message ? JSON.parse(msg.message) : null;
-          if (payload && payload.client !== CLIENT_INSTANCE_ID) {
-            pullLatestCloudState(false);
+  // Diferir la conexión SSE 900ms para no mantener el navegador móvil en estado "cargando"
+  setTimeout(() => {
+    if ("EventSource" in window) {
+      try {
+        const es = new EventSource(`https://ntfy.sh/${REALTIME_SSE_TOPIC}/sse`);
+        es.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            const payload = msg && msg.message ? JSON.parse(msg.message) : null;
+            if (payload && payload.client !== CLIENT_INSTANCE_ID) {
+              pullLatestCloudState(false);
+            }
+          } catch (e) {
+            pullLatestCloudState(true);
           }
-        } catch (e) {
-          pullLatestCloudState(true);
-        }
-      };
-    } catch (e) {}
-  }
+        };
+      } catch (e) {}
+    }
+  }, 900);
 
-  // 2. Respaldo periódico y al desbloquear pantalla del celular
+  // Respaldo periódico y al desbloquear pantalla del celular
   setInterval(() => pullLatestCloudState(true), 12000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") pullLatestCloudState(true);
@@ -367,18 +369,39 @@ function initRealtimeSync() {
   window.addEventListener("focus", () => pullLatestCloudState(true));
 }
 
+function updateInstallButtonsVisibility() {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const btnTop = document.getElementById("btn-install-app");
+  const btnLogin = document.getElementById("btn-install-login");
+  if (btnTop) btnTop.classList.toggle("hidden", isStandalone);
+  if (btnLogin) btnLogin.classList.toggle("hidden", isStandalone);
+}
+
 function initPwaSupport() {
+  updateInstallButtonsVisibility();
+
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    window.addEventListener("load", async () => {
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k !== "social-link-pwa-v2").map((k) => caches.delete(k)));
+        }
+        const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+        reg.update().catch(() => {});
+      } catch (e) {}
+    });
   }
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPwaPrompt = e;
+    updateInstallButtonsVisibility();
   });
 
   window.addEventListener("appinstalled", () => {
     deferredPwaPrompt = null;
+    updateInstallButtonsVisibility();
     closePwaInstallModal();
     updateCrmStatusUI("📲 Acceso directo de Social Link instalado ✓", "#4d8b55");
   });
@@ -388,14 +411,19 @@ async function handleInstallAppClick() {
   if (deferredPwaPrompt) {
     deferredPwaPrompt.prompt();
     try {
-      await deferredPwaPrompt.userChoice;
+      const choice = await deferredPwaPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        deferredPwaPrompt = null;
+        updateInstallButtonsVisibility();
+      }
     } catch (e) {}
-    deferredPwaPrompt = null;
     return;
   }
 
   const ua = navigator.userAgent || "";
-  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isChromeIOS = /CriOS/i.test(ua);
+  const isInAppWebView = /WhatsApp|FBAN|FBAV|Instagram|Line/i.test(ua);
   const isAndroid = /Android/i.test(ua);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
@@ -405,34 +433,53 @@ async function handleInstallAppClick() {
       stepsBox.innerHTML = `
         <div class="pwa-step-card">
           <strong>✅ Ya estás usando la aplicación instalada</strong><br/>
-          Social Link ya está abierto desde el acceso directo de tu pantalla principal. Puedes copiar el enlace abajo para enviárselo por WhatsApp a tus hermanos.
+          Social Link ya está abierto desde el icono de tu pantalla de inicio.
+        </div>
+      `;
+    } else if (isIOS && isInAppWebView) {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>⚠️ Paso previo obligatorio (WhatsApp en iPhone):</strong><br/>
+          Dentro del visor interno de WhatsApp, Apple oculta la opción de crear acceso directo. Toca el icono de la <strong>brújula (🧭)</strong> en la esquina inferior derecha para saltar a <strong>Safari real</strong> (o pulsa <em>Copiar enlace</em> abajo y pégalo directo en la app Safari o Chrome).
+        </div>
+        <div class="pwa-step-card">
+          <strong>Ya en Safari o Chrome:</strong> Toca el botón <strong>Compartir (⬆️)</strong>, baja la lista y elige <strong>"Agregar a pantalla de inicio"</strong> (si no se ve a primera vista, toca <strong>"Ver más"</strong> o <strong>"Editar acciones"</strong> al final).
+        </div>
+      `;
+    } else if (isIOS && isChromeIOS) {
+      stepsBox.innerHTML = `
+        <div class="pwa-step-card">
+          <strong>Paso 1 (Chrome en iPhone):</strong> No busques en los 3 puntos <strong>(•••)</strong> de abajo. Mira arriba del todo en la <strong>barra de dirección</strong> (a la derecha del enlace) y toca el icono <strong>Compartir (⬆️)</strong>.
+        </div>
+        <div class="pwa-step-card">
+          <strong>Paso 2:</strong> Desliza la lista blanca hacia abajo y toca <strong>"Agregar a la pantalla de inicio"</strong> (si no aparece, toca <strong>"Editar acciones..."</strong> abajo del todo para activarlo) y confirma en <strong>Agregar</strong>.
         </div>
       `;
     } else if (isIOS) {
       stepsBox.innerHTML = `
         <div class="pwa-step-card">
-          <strong>Paso 1 (iPhone / iPad):</strong> Toca el ícono <strong>Compartir (⬆️)</strong> en la barra inferior de Safari.
+          <strong>⚠️ Si viniste desde WhatsApp:</strong> Aunque parezca Safari, si arriba a la izquierda dice <em>"Cerrar" / "Listo"</em> y abajo a la derecha ves una <strong>brújula (🧭)</strong>, toca primero esa <strong>brújula (🧭)</strong> para pasar a la app real de Safari.
         </div>
         <div class="pwa-step-card">
-          <strong>Paso 2:</strong> Desliza hacia abajo y selecciona <strong>"Agregar a pantalla de inicio"</strong> y luego toca <strong>Agregar</strong> arriba a la derecha.
+          <strong>En la app Safari del iPhone:</strong> Toca <strong>Compartir (⬆️)</strong> en la barra (o <strong>••• → Compartir</strong>), desliza hacia abajo y toca <strong>"Agregar a pantalla de inicio"</strong> (si está oculto, toca <strong>"Ver más"</strong> o <strong>"Editar acciones"</strong> al final de la lista).
         </div>
       `;
     } else if (isAndroid) {
       stepsBox.innerHTML = `
         <div class="pwa-step-card">
-          <strong>Paso 1 (Android):</strong> Toca el menú de tres puntos <strong>(⋮)</strong> en la esquina superior derecha de Chrome.
+          <strong>Paso 1 (Android):</strong> Si abriste desde WhatsApp, toca <strong>⋮ → Abrir en Chrome</strong>.
         </div>
         <div class="pwa-step-card">
-          <strong>Paso 2:</strong> Toca <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong> para crear el ícono directo de Social Link.
+          <strong>Paso 2:</strong> En Chrome toca el menú <strong>(⋮)</strong> arriba a la derecha y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.
         </div>
       `;
     } else {
       stepsBox.innerHTML = `
         <div class="pwa-step-card">
-          <strong>📱 En Android (Chrome):</strong> Abre <strong>${PUBLIC_WEB_URL}</strong>, pulsa este mismo botón amarillo <strong>📲 Instalar App</strong> (o el menú <strong>⋮ → Instalar aplicación</strong>) y quedará en tu pantalla de inicio.
+          <strong>📱 En Android (Chrome):</strong> Abre el enlace directamente en Chrome y pulsa este botón amarillo <strong>📲 Instalar App</strong> o <strong>⋮ → Instalar aplicación</strong>.
         </div>
         <div class="pwa-step-card">
-          <strong>🍏 En iPhone (Safari):</strong> Abre <strong>${PUBLIC_WEB_URL}</strong>, toca <strong>Compartir (⬆️)</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>.
+          <strong>🍏 En iPhone (Safari o Chrome):</strong> Abre el enlace directamente en la app Safari o Chrome (fuera de WhatsApp), toca <strong>Compartir (⬆️)</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>.
         </div>
       `;
     }

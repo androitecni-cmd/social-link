@@ -2,17 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Social Link — Organización Familiar</title>
   <meta name="theme-color" content="#fbf8f3" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Social Link" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.webmanifest?v=2" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css?v=12" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -51,6 +51,9 @@
           </div>
           <div id="login-error" class="login-error hidden"></div>
           <button type="submit" class="btn-primary btn-full">🔒 Verificar e Ingresar</button>
+          <button type="button" id="btn-install-login" class="btn-install-pwa btn-full" style="margin-top:12px;justify-content:center;" onclick="handleInstallAppClick()">
+            📲 Instalar Social Link en mi celular
+          </button>
         </form>
         <div class="login-quick-preview">
           <span>🔒 Acceso cifrado: se solicita una sola vez en tu dispositivo autorizado.</span>
@@ -371,6 +374,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
